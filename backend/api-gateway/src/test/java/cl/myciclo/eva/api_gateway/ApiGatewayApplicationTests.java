@@ -94,6 +94,35 @@ class ApiGatewayApplicationTests {
         assertThat(response.statusCode()).isEqualTo(201);
     }
 
+    @Test
+    void servesSwaggerUiWithTheTwoServicesInItsSelector() throws Exception {
+        HttpRequest docsRequest = request("/docs").GET().build();
+        HttpResponse<Void> redirect = client.send(docsRequest, HttpResponse.BodyHandlers.discarding());
+        assertThat(redirect.statusCode()).isEqualTo(302);
+
+        URI ui = docsRequest.uri().resolve(redirect.headers().firstValue("Location").orElseThrow());
+        HttpResponse<String> page = client.send(HttpRequest.newBuilder(ui).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(page.statusCode()).isEqualTo(200);
+        assertThat(page.body()).contains("Swagger UI");
+
+        HttpResponse<String> config = client.send(request("/v3/api-docs/swagger-config").GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(config.statusCode()).isEqualTo(200);
+        assertThat(config.body()).contains("Usuarios", "Seguimiento",
+                "/docs/openapi/usuarios", "/docs/openapi/seguimiento");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"usuarios", "seguimiento"})
+    void forwardsOpenApiDocumentationWithoutAToken(String service) throws Exception {
+        HttpResponse<String> response = client.send(request("/docs/openapi/" + service).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(service.equals("usuarios") ? 201 : 200);
+        assertThat(response.body()).isEqualTo(service + "\nGET\n/v3/api-docs\n");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"/api/v1/usuarios/perfil", "/api/v1/seguimiento/bitacoras"})
     void rejectsProtectedRequestsWithoutAToken(String path) throws Exception {

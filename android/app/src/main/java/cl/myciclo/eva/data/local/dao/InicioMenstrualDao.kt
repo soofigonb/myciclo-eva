@@ -31,6 +31,17 @@ abstract class InicioMenstrualDao {
     @Delete
     abstract suspend fun eliminarInicio(inicio: InicioMenstrualEntity)
 
+    @Transaction
+    open suspend fun cambiarFecha(fechaAnterior: String, fechaNueva: String) {
+        if (fechaAnterior == fechaNueva) return
+        require(contarPorFecha(fechaNueva) == 0) {
+            "Ya registraste un inicio menstrual para esta fecha."
+        }
+        require(contarPorFecha(fechaAnterior) > 0) { "No se encontró el inicio menstrual." }
+        eliminarPorFecha(fechaAnterior)
+        insertarInicio(InicioMenstrualEntity(fechaIso = fechaNueva))
+    }
+
     @Query("DELETE FROM inicios_menstruales WHERE fechaIso = :fechaIso")
     abstract suspend fun eliminarPorFecha(fechaIso: String)
 }

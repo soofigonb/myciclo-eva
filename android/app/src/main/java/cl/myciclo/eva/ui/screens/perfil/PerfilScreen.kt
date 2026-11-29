@@ -618,7 +618,7 @@ fun PerfilScreen(
             },
             text = {
                 Text(
-                    "Tus datos guardados se conservarán en el dispositivo."
+                    "Tus registros seguirán guardados al salir."
                 )
             },
             confirmButton = {

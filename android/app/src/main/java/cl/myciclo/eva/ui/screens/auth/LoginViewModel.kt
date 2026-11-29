@@ -1,15 +1,16 @@
 package cl.myciclo.eva.ui.screens.auth
 
-import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 // Validaciones compartidas por Login y Registro.
+private val formatoCorreo = Regex("""[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+""")
+
 internal fun validarCorreo(correo: String): String? {
     return when {
         correo.isBlank() -> "Ingresa tu correo electrónico."
-        !Patterns.EMAIL_ADDRESS.matcher(correo.trim()).matches() ->
+        !formatoCorreo.matches(correo.trim()) ->
             "Ingresa un correo válido."
         else -> null
     }
