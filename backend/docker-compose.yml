@@ -1,11 +1,18 @@
 name: myciclo-eva
 
+x-jwt: &jwt
+  JWT_SECRET: ${JWT_SECRET:-}
+  JWT_ISSUER: ${JWT_ISSUER:-myciclo-eva-usuarios}
+  JWT_AUDIENCE: ${JWT_AUDIENCE:-myciclo-eva-api}
+  JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-86400}
+
 services:
   api-gateway:
     build: ./api-gateway
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
     environment:
+      <<: *jwt
       SERVER_PORT: "8080"
       USUARIOS_SERVICE_URL: http://usuarios-service:8081
       SEGUIMIENTO_SERVICE_URL: http://seguimiento-service:8082
@@ -15,16 +22,22 @@ services:
 
   usuarios-service:
     build: ./usuarios-service
-    env_file:
-      - path: ./usuarios-service/.env
-        required: false
     environment:
+      <<: *jwt
       SERVER_PORT: "8081"
+      USUARIOS_DB_URL: ${USUARIOS_DB_URL:-}
+      USUARIOS_DB_USER: ${USUARIOS_DB_USER:-}
+      USUARIOS_DB_PASSWORD: ${USUARIOS_DB_PASSWORD:-}
+      USUARIOS_DB_DRIVER: ${USUARIOS_DB_DRIVER:-org.postgresql.Driver}
+      USUARIOS_DB_SCHEMA: ${USUARIOS_DB_SCHEMA:-db_usuarios}
 
   seguimiento-service:
     build: ./seguimiento-service
-    env_file:
-      - path: ./seguimiento-service/.env
-        required: false
     environment:
+      <<: *jwt
       SERVER_PORT: "8082"
+      SEGUIMIENTO_DB_URL: ${SEGUIMIENTO_DB_URL:-}
+      SEGUIMIENTO_DB_USER: ${SEGUIMIENTO_DB_USER:-}
+      SEGUIMIENTO_DB_PASSWORD: ${SEGUIMIENTO_DB_PASSWORD:-}
+      SEGUIMIENTO_DB_DRIVER: ${SEGUIMIENTO_DB_DRIVER:-org.postgresql.Driver}
+      SEGUIMIENTO_DB_SCHEMA: ${SEGUIMIENTO_DB_SCHEMA:-db_seguimiento}

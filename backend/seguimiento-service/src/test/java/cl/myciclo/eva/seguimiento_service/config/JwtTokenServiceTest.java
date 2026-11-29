@@ -34,6 +34,7 @@ class JwtTokenServiceTest {
     void testTokenInvalidoOAlteradoRetornaNull() {
         assertNull(jwtTokenService.obtenerUsuarioIdSiValido("token_invalido_totalmente"));
         assertNull(jwtTokenService.obtenerUsuarioIdSiValido(null));
+        assertNull(jwtTokenService.obtenerUsuarioIdSiValido("   "));
 
         String token = jwtTokenService.generarTokenPrueba(42L, "jona@duocuc.cl");
         String tokenCorrupto = token + "xyz";
