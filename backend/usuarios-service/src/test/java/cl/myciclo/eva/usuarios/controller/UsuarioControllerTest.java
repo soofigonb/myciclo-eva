@@ -137,6 +137,14 @@ class UsuarioControllerTest {
     }
 
     @Test
+    void obtenerPerfil_rechaza_autenticacion_sin_principal() {
+        org.springframework.security.core.Authentication sinPrincipal =
+                org.mockito.Mockito.mock(org.springframework.security.core.Authentication.class);
+
+        assertThrows(IllegalStateException.class, () -> usuarioController.obtenerPerfil(sinPrincipal));
+    }
+
+    @Test
     void actualizarPerfil_retorna_200_actualizado() {
         ActualizarPerfilRequest request = new ActualizarPerfilRequest(
                 "Nitsi Actualizada",

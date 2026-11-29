@@ -35,6 +35,9 @@ class InicioMenstrualTest {
         InicioMenstrual inicio3 = new InicioMenstrual(2L, 10L, hoy);
 
         assertEquals(inicio1, inicio2);
+        assertTrue(inicio1.equals(inicio1));
+        assertNotEquals(inicio1, new InicioMenstrual(1L, 11L, hoy));
+        assertNotEquals(inicio1, new InicioMenstrual(1L, 10L, hoy.plusDays(1)));
         assertEquals(inicio1.hashCode(), inicio2.hashCode());
         assertNotEquals(inicio1, inicio3);
         assertNotEquals(inicio1, null);
