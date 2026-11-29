@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.myciclo.eva.R
+import cl.myciclo.eva.data.remote.ClimaRepository
 import cl.myciclo.eva.data.repository.CicloRepository
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -193,6 +194,8 @@ fun InicioScreen(repository: CicloRepository) {
             Text("📅 Registrar inicio menstrual")
         }
 
+        ClimaEnInicio()
+
         Text(
             text = "Un paso a la vez 💜",
             style = MaterialTheme.typography.titleLarge,
@@ -354,6 +357,33 @@ fun InicioScreen(repository: CicloRepository) {
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun ClimaEnInicio() {
+    val viewModel: ClimaViewModel = viewModel { ClimaViewModel(ClimaRepository()) }
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF9FC))
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Clima en Viña del Mar", style = MaterialTheme.typography.titleMedium)
+            when (val actual = estado) {
+                ClimaEstado.Cargando -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                ClimaEstado.Error -> {
+                    Text("No pudimos cargar el clima.", color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = viewModel::consultar) { Text("Reintentar clima") }
+                }
+                is ClimaEstado.Disponible -> {
+                    Text(String.format(Locale.forLanguageTag("es-CL"), "%.1f °C", actual.clima.temperatura),
+                        style = MaterialTheme.typography.headlineSmall)
+                    Text(actual.clima.condicion)
+                }
+            }
+            Text("Fuente: Open-Meteo", style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 

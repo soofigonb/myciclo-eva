@@ -13,3 +13,27 @@ spring:
               uri: ${SEGUIMIENTO_SERVICE_URL:http://localhost:8082}
               predicates:
                 - Path=/api/v1/seguimiento/**
+            - id: usuarios-openapi
+              uri: ${USUARIOS_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/docs/openapi/usuarios
+                - Method=GET
+              filters:
+                - SetPath=/v3/api-docs
+            - id: seguimiento-openapi
+              uri: ${SEGUIMIENTO_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/docs/openapi/seguimiento
+                - Method=GET
+              filters:
+                - SetPath=/v3/api-docs
+
+springdoc:
+  swagger-ui:
+    path: /docs
+    disable-swagger-default-url: true
+    urls:
+      - name: Usuarios
+        url: /docs/openapi/usuarios
+      - name: Seguimiento
+        url: /docs/openapi/seguimiento

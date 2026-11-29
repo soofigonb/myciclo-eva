@@ -266,13 +266,15 @@ cd myciclo-eva
 
 ### 2. Abrir y sincronizar
 
-Abre la carpeta del proyecto en Android Studio y espera a que finalice la sincronización de Gradle.
+Abre `android/` en Android Studio y espera a que finalice la sincronización de Gradle.
 
 ### 3. Ejecutar
 
 Selecciona un emulador o teléfono y presiona **Run ▶**.
 
-Si utilizas un teléfono, habilita la depuración USB.
+Para una cuenta remota, completa `backend/.env` a partir de `backend/.env.example` y levanta el backend con `docker compose up -d` desde `backend/`. En el emulador, la compilación de depuración usa `http://10.0.2.2:8080/`. Puedes configurar el Gateway desplegado con `EVA_GATEWAY_URL=https://tu-dominio/` en las propiedades locales de Gradle o con `-PEVA_GATEWAY_URL=https://tu-dominio/` al compilar. El APK de entrega necesita esa URL HTTPS.
+
+Usa una cuenta registrada en el servidor para probar registro, sesión, perfil y seguimiento. Las cuentas locales de versiones anteriores conservan sus datos en el dispositivo y requieren un registro nuevo para usar el servidor. El modo invitada y las fotos continúan en el dispositivo.
 
 ### Compilar desde Git Bash
 
@@ -295,6 +297,16 @@ app/build/outputs/apk/debug/app-debug.apk
 ---
 
 ## 🧪 Comprobaciones funcionales
+
+En Inicio, la tarjeta de clima consulta `https://api.open-meteo.com/v1/forecast` mediante Retrofit. Muestra la temperatura y la condición actual de Viña del Mar con coordenadas fijas. No solicita permisos de ubicación.
+
+Para ejecutar las pruebas unitarias de Android y generar el reporte de cobertura, abre una terminal en `android/`:
+
+```powershell
+.\gradlew.bat :app:createDebugUnitTestCoverageReport
+```
+
+El reporte de JaCoCo queda en `android/app/build/reports/coverage/test/debug/index.html`, relativo a la raíz del repositorio. Para medir la lógica de los ViewModels, suma las líneas cubiertas y omitidas de todos los archivos `*ViewModel.kt` en `report.xml` y divide las cubiertas por el total. El total general del HTML también incluye pantallas Compose, clases de Android y otras capas.
 
 Para revisar los principales flujos de la aplicación:
 

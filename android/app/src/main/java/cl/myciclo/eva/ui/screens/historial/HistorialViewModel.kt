@@ -90,7 +90,7 @@ class HistorialViewModel(
                 throw e
             } catch (e: Exception) {
                 _estado.value = HistorialEstado(
-                    error = "No se pudo eliminar el registro. Intenta nuevamente."
+                    error = e.message ?: "No se pudo eliminar el registro. Intenta nuevamente."
                 )
             }
         }
@@ -113,8 +113,23 @@ class HistorialViewModel(
                 throw e
             } catch (e: Exception) {
                 _estado.value = HistorialEstado(
-                    error = "No se pudo eliminar el inicio menstrual. Intenta nuevamente."
+                    error = e.message ?: "No se pudo eliminar el inicio menstrual. Intenta nuevamente."
                 )
+            }
+        }
+    }
+
+    fun editarInicioMenstrual(fechaAnterior: String, fechaNueva: String) {
+        if (_estado.value.eliminando || fechaAnterior == fechaNueva) return
+        _estado.value = HistorialEstado(eliminando = true)
+        viewModelScope.launch {
+            try {
+                repository.editarInicioMenstrual(fechaAnterior, fechaNueva)
+                _estado.value = HistorialEstado(eliminado = true, mensaje = "Inicio menstrual actualizado")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _estado.value = HistorialEstado(error = e.message ?: "No se pudo actualizar el inicio.")
             }
         }
     }

@@ -9,6 +9,9 @@ android {
     namespace = "cl.myciclo.eva"
     compileSdk = 35
 
+    val gatewayUrl = providers.gradleProperty("EVA_GATEWAY_URL").orNull
+        ?.trim()?.takeIf { it.isNotEmpty() }?.trimEnd('/')?.plus("/")
+
     defaultConfig {
         applicationId = "cl.myciclo.eva"
         minSdk = 29
@@ -20,8 +23,16 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+            buildConfigField("String", "GATEWAY_URL", "\"${gatewayUrl ?: "http://10.0.2.2:8080/"}\"")
+        }
         release {
             isMinifyEnabled = false
+            require(gatewayUrl == null || gatewayUrl.startsWith("https://")) {
+                "EVA_GATEWAY_URL debe usar HTTPS."
+            }
+            buildConfigField("String", "GATEWAY_URL", "\"${gatewayUrl.orEmpty()}\"")
         }
     }
     compileOptions {
@@ -33,6 +44,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -54,11 +66,13 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.4")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
 
-    val roomVersion = "2.6.1"
+    val roomVersion = "2.7.2"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     kapt("androidx.room:room-compiler:$roomVersion")
     testImplementation(libs.junit)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation("org.mockito:mockito-core:5.14.2")
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
@@ -71,5 +85,7 @@ dependencies {
     implementation("androidx.camera:camera-view:$cameraVersion")
 
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
 
 }

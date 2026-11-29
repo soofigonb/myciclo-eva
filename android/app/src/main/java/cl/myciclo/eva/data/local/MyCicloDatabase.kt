@@ -125,6 +125,9 @@ abstract class MyCicloDatabase : RoomDatabase() {
             )
         }
 
+        internal fun getDatabaseRemota(context: Context, usuarioId: Long): MyCicloDatabase =
+            abrirBase(context, "myciclo_remoto_${cl.myciclo.eva.BuildConfig.GATEWAY_URL.hashCode()}_$usuarioId")
+
         private fun abrirBase(
             context: Context,
             nombre: String

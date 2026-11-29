@@ -66,9 +66,9 @@ fun FormularioCuentaScreen(
 
         Text(
             text = if (registro) {
-                "Tu cuenta y tus registros se guardarán en este dispositivo."
+                "Crea una cuenta para guardar tus registros en MyCiclo EVA."
             } else {
-                "Ingresa a tu cuenta local para continuar."
+                "Ingresa a tu cuenta para continuar."
             }
         )
 
@@ -323,8 +323,7 @@ fun MiPerfilScreen(
             }
 
             Text(
-                "Tu cuenta y tus registros están guardados " +
-                        "únicamente en este dispositivo.",
+                "Los registros de tu cuenta se guardan en MyCiclo EVA.",
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -371,7 +370,8 @@ fun MiPerfilScreen(
             title = { Text("¿Salir de EVA?") },
             text = {
                 Text(
-                    "Los registros guardados se conservarán en el dispositivo."
+                    if (perfil == null) "Tus registros de invitada se conservarán en el dispositivo."
+                    else "Tus registros seguirán disponibles al iniciar sesión."
                 )
             },
             confirmButton = {

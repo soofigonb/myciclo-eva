@@ -1,5 +1,7 @@
 package cl.myciclo.eva.ui.screens.historial
 
+import android.app.DatePickerDialog
+
 import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -103,6 +105,9 @@ fun HistorialScreen(
                     text = "Revisa tus ciclos y las observaciones que has guardado.",
                     color = Color(0xFF665773)
                 )
+                if (fechaRegistroAEliminar == null && inicioAEliminar == null) {
+                    estado.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
             }
         }
 
@@ -176,6 +181,23 @@ fun HistorialScreen(
                         fontWeight = FontWeight.Bold,
                         color = morado
                     )
+
+                    OutlinedButton(
+                        onClick = {
+                            val actual = LocalDate.parse(fecha)
+                            DatePickerDialog(
+                                context,
+                                { _, anio, mes, dia ->
+                                    viewModel.editarInicioMenstrual(fecha, LocalDate.of(anio, mes + 1, dia).toString())
+                                },
+                                actual.year, actual.monthValue - 1, actual.dayOfMonth
+                            ).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+                        },
+                        enabled = !estado.eliminando,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Editar fecha de inicio")
+                    }
 
                     OutlinedButton(
                         onClick = {

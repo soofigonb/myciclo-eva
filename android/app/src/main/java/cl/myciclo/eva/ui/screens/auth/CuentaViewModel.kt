@@ -59,26 +59,20 @@ class CuentaViewModel(
                             usuarioId = id
                         )
                     } else {
-                        val perfil = repository.obtenerPerfil(id)
-
-                        if (perfil == null) {
-                            sesion.cerrarSesion()
-                        } else {
+                        try {
+                            val perfil = repository.obtenerPerfil(id)
                             _estado.value = CuentaEstado(
                                 iniciando = false,
                                 usuarioId = id,
                                 perfil = perfil
                             )
-
-                            repository.observarPerfil(id).collect { actualizado ->
-                                if (actualizado == null) {
-                                    sesion.cerrarSesion()
-                                } else {
-                                    _estado.value = _estado.value.copy(
-                                        perfil = actualizado
-                                    )
-                                }
-                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            _estado.value = CuentaEstado(
+                                iniciando = false,
+                                error = e.message ?: "No se pudo recuperar la sesión."
+                            )
                         }
                     }
                 }
@@ -203,21 +197,15 @@ class CuentaViewModel(
 
         viewModelScope.launch {
             try {
-                val perfil = if (registro) {
+                if (registro) {
                     repository.registrar(
                         nombre = actual.nombre,
                         correo = actual.correo,
                         contrasena = actual.contrasena,
                         confirmacion = actual.confirmacion
                     )
-                } else {
-                    repository.iniciarSesion(
-                        correo = actual.correo,
-                        contrasena = actual.contrasena
-                    )
                 }
-
-                sesion.iniciarSesion(perfil.id)
+                repository.iniciarSesion(actual.correo, actual.contrasena)
             } catch (e: CancellationException) {
                 _estado.value = _estado.value.copy(
                     procesando = false
@@ -312,6 +300,7 @@ class CuentaViewModel(
 
                 _estado.value = _estado.value.copy(
                     procesando = false,
+                    perfil = _estado.value.perfil?.copy(nombre = nombre.trim()),
                     mensaje = "Nombre actualizado."
                 )
             } catch (e: CancellationException) {

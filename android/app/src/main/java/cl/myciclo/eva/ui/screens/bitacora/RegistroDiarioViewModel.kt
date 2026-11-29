@@ -258,7 +258,7 @@ class RegistroDiarioViewModel(
                 // Si falla, retiro el indicador y muestro el problema.
                 _estado.value = _estado.value.copy(
                     eliminando = false,
-                    error = "No se pudo eliminar el registro. Intenta nuevamente."
+                    error = e.message ?: "No se pudo eliminar el registro. Intenta nuevamente."
                 )
             }
         }
