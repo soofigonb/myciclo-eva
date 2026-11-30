@@ -22,4 +22,5 @@ local.properties
 # Claves de firma
 *.jks
 *.keystore
+/android/.signing/
 /backend/.env
