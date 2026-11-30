@@ -80,11 +80,18 @@ internal interface EvaApi {
     suspend fun eliminarBitacora(@Header("Authorization") token: String, @Path("id") id: Long)
 }
 
-internal class EvaGateway(private val sesion: SesionManager) {
+internal class EvaGateway(
+    private val sesion: SesionManager,
+    private val apiOverride: EvaApi? = null
+) {
     private val gson = Gson()
     private val api by lazy {
+        apiOverride ?: crearApi()
+    }
+
+    private fun crearApi(): EvaApi {
         require(BuildConfig.GATEWAY_URL.isNotBlank()) { "Configura EVA_GATEWAY_URL para conectar la app al Gateway." }
-        Retrofit.Builder()
+        return Retrofit.Builder()
             .baseUrl(BuildConfig.GATEWAY_URL)
             .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
