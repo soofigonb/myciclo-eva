@@ -294,6 +294,16 @@ El APK de depuración se genera en:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
+### APK firmado de entrega
+
+Configura en tu terminal local `EVA_KEYSTORE_FILE` con la ruta del `.jks`, `EVA_KEY_ALIAS` con el alias y `EVA_KEYSTORE_PASSWORD` y `EVA_KEY_PASSWORD` con las contraseñas. Desde `android/`, compila con la URL HTTPS real del Gateway:
+
+```powershell
+.\gradlew.bat :app:assembleRelease --no-configuration-cache "-PEVA_GATEWAY_URL=https://tu-dominio/"
+```
+
+El APK firmado queda en `android/app/build/outputs/apk/release/app-release.apk`. Verifica su firma con `apksigner verify --verbose` y pruébalo en un dispositivo de evaluación. Guarda el `.jks` y sus contraseñas fuera del repositorio.
+
 ---
 
 ## 🧪 Comprobaciones funcionales

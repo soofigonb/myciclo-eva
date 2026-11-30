@@ -22,6 +22,26 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val releaseStore = providers.environmentVariable("EVA_KEYSTORE_FILE").orNull
+    val releaseStorePassword = providers.environmentVariable("EVA_KEYSTORE_PASSWORD").orNull
+    val releaseKeyAlias = providers.environmentVariable("EVA_KEY_ALIAS").orNull
+    val releaseKeyPassword = providers.environmentVariable("EVA_KEY_PASSWORD").orNull
+    val releaseSigning = if (releaseStore.isNullOrBlank()) null else {
+        require(!gatewayUrl.isNullOrBlank() && gatewayUrl.startsWith("https://")) {
+            "Configura EVA_GATEWAY_URL con la URL HTTPS del Gateway antes de firmar."
+        }
+        require(!releaseStorePassword.isNullOrBlank() && !releaseKeyAlias.isNullOrBlank() &&
+            !releaseKeyPassword.isNullOrBlank()) {
+            "Completa las variables de firma EVA_KEYSTORE_PASSWORD, EVA_KEY_ALIAS y EVA_KEY_PASSWORD."
+        }
+        signingConfigs.create("entrega") {
+            storeFile = file(releaseStore)
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
+    }
+
     buildTypes {
         debug {
             enableUnitTestCoverage = true
@@ -29,6 +49,7 @@ android {
         }
         release {
             isMinifyEnabled = false
+            signingConfig = releaseSigning
             require(gatewayUrl == null || gatewayUrl.startsWith("https://")) {
                 "EVA_GATEWAY_URL debe usar HTTPS."
             }
