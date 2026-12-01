@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -27,7 +28,9 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun HistorialScreen(
     repository: CicloRepository,
-    onEditarRegistro: (String) -> Unit
+    fechaBitacoraGuardada: String?,
+    onMostrarBitacoraGuardada: () -> Unit,
+    onAbrirBitacora: (String) -> Unit
 ) {
     val viewModel: HistorialViewModel = viewModel {
         HistorialViewModel(repository)
@@ -83,7 +86,21 @@ fun HistorialScreen(
         }
     }
 
+    val lista = rememberLazyListState()
+    val posicionBitacora = registros.indexOfFirst { it.fechaIso == fechaBitacoraGuardada }
+
+    LaunchedEffect(fechaBitacoraGuardada, posicionBitacora, duraciones.size, fechasInicio.size) {
+        if (posicionBitacora >= 0) {
+            // La lista incluye seis elementos fijos y una tarjeta mínima por sección previa.
+            val antesDeLosRegistros = 6 + duraciones.size.coerceAtLeast(1) +
+                fechasInicio.size.coerceAtLeast(1)
+            lista.scrollToItem(antesDeLosRegistros + posicionBitacora)
+            onMostrarBitacoraGuardada()
+        }
+    }
+
     LazyColumn(
+        state = lista,
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFFFF0F5)),
@@ -229,6 +246,34 @@ fun HistorialScreen(
             )
         }
 
+        item {
+            Button(
+                onClick = {
+                    val hoy = LocalDate.now()
+                    DatePickerDialog(
+                        context,
+                        { _, anio, mes, dia ->
+                            onAbrirBitacora(LocalDate.of(anio, mes + 1, dia).toString())
+                        },
+                        hoy.year,
+                        hoy.monthValue - 1,
+                        hoy.dayOfMonth
+                    ).apply {
+                        datePicker.maxDate = System.currentTimeMillis()
+                    }.show()
+                },
+                enabled = !estado.eliminando,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = morado,
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Agregar bitácora")
+            }
+        }
+
+
         if (registros.isEmpty()) {
             item {
                 TarjetaHistorial {
@@ -239,8 +284,7 @@ fun HistorialScreen(
                     )
 
                     Text(
-                        "Visita Calendario y selecciona una fecha para " +
-                                "completar tu primera bitácora."
+                        "Elige una fecha para registrar una observación."
                     )
                 }
             }
@@ -280,7 +324,7 @@ fun HistorialScreen(
 
                     Button(
                         onClick = {
-                            onEditarRegistro(registro.fechaIso)
+                            onAbrirBitacora(registro.fechaIso)
                         },
                         enabled = !estado.eliminando,
                         modifier = Modifier.fillMaxWidth(),

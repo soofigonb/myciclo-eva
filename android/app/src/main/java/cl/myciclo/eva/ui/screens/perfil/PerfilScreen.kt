@@ -281,10 +281,31 @@ fun PerfilScreen(
 
         if (perfil == null) {
             Text(
-                text = "Estás en modo invitada. " +
-                        "Crea una cuenta para tener un perfil personal."
+                text = "Estás en modo invitada. Usa una cuenta para editar " +
+                        "tu nombre y fecha de nacimiento."
             )
         } else {
+            if (!editando) {
+                Button(
+                    onClick = {
+                        nombre = perfil.nombre
+                        fechaNacimiento = perfil.fechaNacimiento.orEmpty()
+                        foto = perfil.fotoPerfilPath
+                        viewModel.limpiarErroresPerfil()
+                        errorFoto = null
+                        editando = true
+                    },
+                    enabled = habilitado,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = morado,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Editar perfil")
+                }
+            }
+
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -548,21 +569,6 @@ fun PerfilScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Cancelar edición")
-                }
-            } else {
-                Button(
-                    onClick = {
-                        viewModel.limpiarErroresPerfil()
-                        errorFoto = null
-                        editando = true
-                    },
-                    enabled = habilitado,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = morado
-                    )
-                ) {
-                    Text("Editar perfil")
                 }
             }
         }

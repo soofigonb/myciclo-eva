@@ -227,6 +227,7 @@ private fun NavegacionInterior(
     cuentaViewModel: CuentaViewModel
 ) {
     val navController = rememberNavController()
+    val claveBitacoraGuardada = "fechaBitacoraGuardada"
 
     Scaffold(
         bottomBar = {
@@ -276,14 +277,32 @@ private fun NavegacionInterior(
                     fechaIso = fechaIso,
                     onVolver = {
                         navController.popBackStack()
+                    },
+                    onVerRegistroGuardado = {
+                        navController.popBackStack()
+                        if (navController.currentDestination?.route != Screen.Historial.route) {
+                            navController.navigate(Screen.Historial.route) {
+                                launchSingleTop = true
+                            }
+                        }
+                        navController.currentBackStackEntry?.savedStateHandle
+                            ?.set(claveBitacoraGuardada, fechaIso)
                     }
                 )
             }
 
-            composable(Screen.Historial.route) {
+            composable(Screen.Historial.route) { entrada ->
+                val fechaBitacoraGuardada by entrada.savedStateHandle
+                    .getStateFlow<String?>(claveBitacoraGuardada, null)
+                    .collectAsStateWithLifecycle()
+
                 HistorialScreen(
                     repository = repository,
-                    onEditarRegistro = { fechaIso ->
+                    fechaBitacoraGuardada = fechaBitacoraGuardada,
+                    onMostrarBitacoraGuardada = {
+                        entrada.savedStateHandle.set<String?>(claveBitacoraGuardada, null)
+                    },
+                    onAbrirBitacora = { fechaIso ->
                         navController.navigate(
                             Screen.Bitacora.crearRuta(fechaIso)
                         ) {
