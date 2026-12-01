@@ -282,7 +282,11 @@ private fun NavegacionInterior(
                         navController.popBackStack()
                         if (navController.currentDestination?.route != Screen.Historial.route) {
                             navController.navigate(Screen.Historial.route) {
+                                popUpTo(Screen.Inicio.route) {
+                                    saveState = true
+                                }
                                 launchSingleTop = true
+                                restoreState = true
                             }
                         }
                         navController.currentBackStackEntry?.savedStateHandle

@@ -66,10 +66,10 @@ fun BottomNavigationBar(navController: NavController) {
         if (rutaActual != screen.route) {
             navController.navigate(screen.route) {
                 popUpTo(Screen.Inicio.route) {
-                    saveState = true
+                    saveState = rutaActual != Screen.Historial.route && rutaActual != Screen.Bitacora.route
                 }
                 launchSingleTop = true
-                restoreState = true
+                restoreState = screen != Screen.Calendario
             }
         }
     }

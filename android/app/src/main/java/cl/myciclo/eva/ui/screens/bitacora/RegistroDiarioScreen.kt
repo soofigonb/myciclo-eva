@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -776,7 +777,11 @@ fun RegistroDiarioScreen(
     // el ViewModel informa el éxito y la pantalla lo presenta.
     if (estado.guardado) {
         AlertDialog(
-            onDismissRequest = onVerRegistroGuardado,
+            onDismissRequest = onVolver,
+            properties = DialogProperties(dismissOnClickOutside = false),
+            dismissButton = {
+                TextButton(onClick = onVolver) { Text("Volver") }
+            },
             title = {
                 Text("Registro guardado 💜")
             },
