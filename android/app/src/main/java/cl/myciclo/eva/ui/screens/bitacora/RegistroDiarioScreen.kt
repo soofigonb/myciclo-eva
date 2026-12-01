@@ -43,6 +43,7 @@ fun RegistroDiarioScreen(
     repository: CicloRepository,
     fechaIso: String,
     onVolver: () -> Unit,
+    onVerRegistroGuardado: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Obtengo el ViewModel que coordina el registro de esta fecha.
@@ -775,7 +776,7 @@ fun RegistroDiarioScreen(
     // el ViewModel informa el éxito y la pantalla lo presenta.
     if (estado.guardado) {
         AlertDialog(
-            onDismissRequest = onVolver,
+            onDismissRequest = onVerRegistroGuardado,
             title = {
                 Text("Registro guardado 💜")
             },
@@ -785,8 +786,8 @@ fun RegistroDiarioScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = onVolver) {
-                    Text("Volver")
+                TextButton(onClick = onVerRegistroGuardado) {
+                    Text("Ver en historial")
                 }
             }
         )

@@ -100,6 +100,14 @@ class RepositoriosTest {
         verify(diarios).eliminarRegistro(local)
         assertFalse(foto.exists())
         assertNull(repo.obtenerRegistroPorFecha(fecha))
+
+        val nueva = registro.copy(fotoPath = null, estadoAnimo = "Tranquila")
+        stub(api.crearBitacora(token, datos.copy(estadoAnimo = "Tranquila")))
+            .thenReturn(creada.copy(id = 10, estadoAnimo = "Tranquila"))
+        repo.registrarDiario(nueva)
+
+        assertEquals("Tranquila", repo.todosLosRegistrosDiarios.first().single().estadoAnimo)
+        assertEquals("Tranquila", repo.obtenerRegistroPorFecha(fecha)?.estadoAnimo)
     }
 
     @Test fun invitadaUsaDaosYDetectaFechasDuplicadas() = runBlocking {
